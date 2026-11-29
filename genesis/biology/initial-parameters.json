@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "founders": 2,
+  "biology": {
+    "basis": "C",
+    "solvent": "H2O",
+    "elements": [
+      "C",
+      "H",
+      "N",
+      "O",
+      "P",
+      "S"
+    ],
+    "diameterUm": 20,
+    "flagellumUm": 30,
+    "neuralUnits": 2,
+    "genome": {
+      "encoding": "digital-ACGT",
+      "status": "planned"
+    }
+  },
+  "optics": {
+    "eyeTypes": [
+      "RGB",
+      "monochrome",
+      "dichromacy",
+      "blind"
+    ],
+    "shape": [
+      "spherical",
+      "ellipsoid"
+    ],
+    "paletteTones": 16000,
+    "red": 1,
+    "green": 1,
+    "blue": 1,
+    "contrast": 1,
+    "fieldDegrees": 75
+  },
+  "limitations": "Chemical composition and dimensions are metadata; no molecular dynamics. Palette is approximate RGB quantization."
+}
