@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "planet": "Mars terraformed (hypothetical)",
+  "measured": {
+    "gravity": 3.711,
+    "solarDayHours": 24.659789999999997,
+    "yearSols": 669.6,
+    "axialTiltDegrees": 25.2,
+    "solarFluxRelative": 0.43
+  },
+  "scenario": {
+    "surfacePressureKPa": 80,
+    "air": {
+      "O2": 0.21,
+      "CO2": 0.001,
+      "Ar": 0.009,
+      "N2": 0.78
+    },
+    "seasonalWaterMeanC": [
+      8,
+      22
+    ],
+    "waterDepthM": 1,
+    "salinityGL": 0.3,
+    "pH": 7.4,
+    "oxygenMode": "approximate equilibrium"
+  },
+  "limitations": "No planetary climate calculation, land or actual terraforming."
+}
