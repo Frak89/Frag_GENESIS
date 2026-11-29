@@ -7,12 +7,12 @@ import android.opengl.Matrix;
 public final class ThoughtBubbleView extends View {
  private final Paint p=new Paint(3);private final TextPaint tp=new TextPaint(3);
  private final float[] model=new float[16],proj=new float[16],pv=new float[16],pt=new float[4],clip=new float[4];
- private float x,z,yaw,pitch;private long id=-1;private String concrete="",abstractText="";
+ private float x,z,yaw,pitch,altitude;private long id=-1;private String concrete="",abstractText="";
  public ThoughtBubbleView(Context c){super(c);setClickable(false);setFocusable(false);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
- public void update(Lake.Organism c,float yaw,float pitch){this.yaw=yaw;this.pitch=pitch;if(c==null){id=-1;}else{id=c.id;x=(float)c.x;z=(float)c.y;concrete=Lake.perception(c);abstractText=c.association.describe();}invalidate();}
+ public void update(Lake.Organism c,float yaw,float pitch){this.yaw=yaw;this.pitch=pitch;if(c==null){id=-1;}else{id=c.id;x=(float)c.x;z=(float)c.y;altitude=(float)c.altitude;concrete=Lake.perception(c);abstractText=c.association.describe();}invalidate();}
  @Override protected void onDraw(Canvas canvas){super.onDraw(canvas);if(id<0||getWidth()<40||getHeight()<40)return;float width=getWidth(),height=getHeight(),density=getResources().getDisplayMetrics().density;
   float cx=24+(float)(42*Math.cos(yaw)*Math.cos(pitch)),cy=(float)(42*Math.sin(pitch))+5,cz=24+(float)(42*Math.sin(yaw)*Math.cos(pitch));
-  Matrix.setLookAtM(model,0,cx,cy,cz,24,0,24,0,1,0);Matrix.perspectiveM(proj,0,48,width/height,.06f,150);Matrix.multiplyMM(pv,0,proj,0,model,0);pt[0]=x;pt[1]=2.1f;pt[2]=z;pt[3]=1;Matrix.multiplyMV(clip,0,pv,0,pt,0);
+  Matrix.setLookAtM(model,0,cx,cy,cz,24,0,24,0,1,0);Matrix.perspectiveM(proj,0,48,width/height,.06f,150);Matrix.multiplyMM(pv,0,proj,0,model,0);pt[0]=x;pt[1]=2.1f+6*altitude;pt[2]=z;pt[3]=1;Matrix.multiplyMV(clip,0,pv,0,pt,0);
   boolean visible=clip[3]>0&&Math.abs(clip[0])<=clip[3]&&Math.abs(clip[1])<=clip[3];
   float anchorX=visible?(clip[0]/clip[3]*.5f+.5f)*width:width/2,anchorY=visible?(.5f-clip[1]/clip[3]*.5f)*height:height*.15f;
   float margin=4*density,pad=6*density,bw=Math.min(width-2*margin,250*density);
