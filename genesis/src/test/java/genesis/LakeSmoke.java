@@ -70,4 +70,4 @@ parent.age=2;
 evo.step(.1,-1,0,0);
 check(evo.births>=1);Lake.Organism child=evo.population.get(evo.population.size()-1);
 check(!child.mutationLog.isEmpty()&&evo.genome(child).containsKey("limbGene")&&child.limbs()==0);
-System.out.println("GENESIS checks passed");}}
+Lake.Association assoc=new Lake.Association();double[] stimulus=new double[10];stimulus[0]=.8;stimulus[3]=.4;for(int i=0;i<60;i++)assoc.observe(stimulus,0,.1,.25);check(assoc.learned()&&Math.abs(assoc.prediction-.4)<1e-8&&assoc.context==3);stimulus[0]=0;assoc.observe(stimulus,0,-.1,.25);check(!assoc.learned()&&assoc.context==2);System.out.println("GENESIS checks passed");}}
