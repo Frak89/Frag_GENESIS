@@ -38,5 +38,24 @@
     "contrast": 1,
     "fieldDegrees": 75
   },
-  "limitations": "Chemical composition and dimensions are metadata; no molecular dynamics. Palette is approximate RGB quantization."
+  "limitations": "Chemical composition and dimensions are metadata; no molecular dynamics. Palette is approximate RGB quantization.",
+  "time": {
+    "defaultRealSecondsPerDay": 3600,
+    "fastRealSecondsPerDay": 60,
+    "referenceSecondsPerDay": 3600
+  },
+  "evolution": {
+    "mutationProbability": 0.01,
+    "mutationStrength": 0.08,
+    "evolutionFactor": 1,
+    "adaptationIndex": "Rolling energy balance, stress and damage proxy; not Darwinian fitness"
+  },
+  "locomotion": {
+    "speed": 1,
+    "turnRate": 0.7,
+    "tailAngularFrequency": 2,
+    "tailAmplitude": 0.55,
+    "metabolicFactor": 1,
+    "plasticity": 1
+  }
 }
