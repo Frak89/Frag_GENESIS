@@ -34,7 +34,7 @@ public final class Lake implements Serializable {
  public double physicalDayScale(){return 3600*solarDayHours/24;}
  public double airN2(){return Math.max(0,1-airO2-airCO2-airAr);}
  public double oxygenSaturation(){double t=clamp(localTemperature(),0,40);double fresh=14.621-.41022*t+.007991*t*t-.000077774*t*t*t;double vapor=.0061078*Math.exp(17.27*t/(t+237.3));return Math.max(0,fresh*Math.max(0,surfaceBar-vapor)/Math.max(.01,1.01325-vapor)*airO2/.2095*Math.exp(-.005*salinity));}
- public void marsPreset(){planet="Mars terraformed (hypothetical)";gravity=3.711;solarDayHours=24+39.0/60+35.244/3600;axialTilt=25.2;solarFlux=.43;yearDays=669.6;seasonsEnabled=true;annualMin=8;annualMax=22;temperature=15;tempSwing=1;winterDaylight=9;summerDaylight=15;surfaceBar=.8;airO2=.21;airCO2=.001;airAr=.009;oxygenFromAtmosphere=true;salinity=.3;ph=7.4;density=998;depth=1;light=1;regrowth=.5;}
+ public void marsPreset(){planet="Mars terraformed (hypothetical)";gravity=3.711;solarDayHours=24+39.0/60+35.244/3600;axialTilt=25.2;solarFlux=.43;yearDays=668.6;seasonsEnabled=true;annualMin=8;annualMax=22;temperature=15;tempSwing=1;winterDaylight=9;summerDaylight=15;surfaceBar=.8;airO2=.21;airCO2=.001;airAr=.009;oxygenFromAtmosphere=true;salinity=.3;ph=7.4;density=998;depth=1;light=1;regrowth=.5;}
  public double yearPhase(){double p=days/Math.max(4,yearDays)+seasonOffset/4;return p-Math.floor(p);}
  public String season(){return !seasonsEnabled?"Costante":new String[]{"Primavera","Estate","Autunno","Inverno"}[(int)(yearPhase()*4)%4];}
  public double seasonalWarmth(){return .5+.5*Math.sin(2*Math.PI*(yearPhase()-.125));}
