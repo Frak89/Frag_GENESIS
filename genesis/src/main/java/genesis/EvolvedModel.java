@@ -1,0 +1,41 @@
+package genesis;
+import android.graphics.Color;
+import org.json.*;
+import java.util.*;
+import java.io.*;
+import java.nio.*;
+import java.nio.charset.StandardCharsets;
+
+// Immutable anatomical snapshot. Preview and export share the same procedural geometry.
+final class EvolvedModel {
+ final long id,species; final int generation,neurons,limbs,col;
+ final double radius,aspect,eye,lens,tail,tailAmp,frequency,limbLength,limbFlex,mouth,mouthOpen,phase,diameterUm;
+ final boolean land;
+ EvolvedModel(Lake.Organism c){id=c.id;species=c.speciesId;generation=c.generation;neurons=c.n;limbs=c.limbs();col=Color.HSVToColor(new float[]{(float)c.hue*360,.65f,.92f});radius=c.radius*Math.cbrt(c.mass);aspect=c.bodyAspect;eye=c.eyeFraction;lens=c.lensShape;tail=c.tail;tailAmp=c.tailAmplitude;frequency=Math.max(.1,c.tailFrequency+Math.abs(c.lastThrust)*8);limbLength=c.limbLength;limbFlex=c.limbFlex;mouth=c.mouthSize;mouthOpen=c.mouthOpen;phase=c.phase;diameterUm=c.diameterUm;land=c.onLand;}
+ static final class Part {final String name;final float[] pos,scale;final int mat;Part(String name,double x,double y,double z,double sx,double sy,double sz,int mat){this.name=name;pos=new float[]{(float)x,(float)y,(float)z};scale=new float[]{(float)Math.max(.001,sx),(float)Math.max(.001,sy),(float)Math.max(.001,sz)};this.mat=mat;}}
+ // phase is a locomotor oscillator, not recorded motion capture. mode 0=current, 1=swim, 2=walk.
+ ArrayList<Part> parts(double ph,int mode){ArrayList<Part> p=new ArrayList<>();double r=radius;boolean walk=mode==2||(mode==0&&land);double amp=walk?tailAmp*.55:tailAmp;
+ p.add(new Part("Body",0,0,0,r*aspect,r*.8,r,0));p.add(new Part("Eye",r*.85,r*.25,0,r*eye,r*eye*(lens==1?.6:1),r*eye,1));p.add(new Part("Mouth",r*aspect,-r*.2,0,r*.1,r*(.045+.20*mouthOpen),r*mouth*.4,2));
+ double tx=-r,tz=0;for(int j=1;j<=10;j++){double bend=amp*Math.sin(ph-j*.63)*j/10;tx-=Math.cos(bend)*tail/10;tz+=Math.sin(bend)*tail/10;double s=r*(.45*(1-j/11.)+.07);p.add(new Part("Tail_"+j,tx,0,tz,s*1.7,s,s*.75,0));}
+ for(int pair=0;pair<limbs/2;pair++)for(int side=-1;side<=1;side+=2){double px=r*(.45-pair*.35),pz=side*r*.65,dy=0;for(int j=1;j<=4;j++){double a=limbFlex*Math.sin(ph*.5+j*.5+side+pair*.5);px+=Math.sin(a)*limbLength/4;pz+=side*Math.cos(a)*limbLength/4;dy+=(walk?.10:.025)*Math.sin(a);p.add(new Part("Limb_"+pair+"_"+(side<0?"L":"R")+"_"+j,px,dy,pz,r*.16,r*.12,Math.max(.06,limbLength*.16),0));}}
+ return p;}
+ double duration(int mode){return Math.max(.4,Math.min(20,4*Math.PI/(mode==2?frequency*.5:frequency)));}
+ double phaseAt(double seconds,int mode){return phase+4*Math.PI*seconds/duration(mode);}
+ double extent(){return Math.max(1,radius*(aspect+1)+tail+limbLength);}
+ int material(int m){return m==0?col:m==1?0xff050d15:0xff182126;}
+ static final class Geometry {final float[] positions,normals;final short[] indices;Geometry(){int rows=12,cols=20;positions=new float[(rows+1)*(cols+1)*3];normals=new float[positions.length];int k=0;for(int i=0;i<=rows;i++)for(int j=0;j<=cols;j++){double p=-Math.PI/2+i*Math.PI/rows,a=2*Math.PI*j/cols;positions[k++]=(float)(Math.cos(p)*Math.cos(a));positions[k++]=(float)Math.sin(p);positions[k++]=(float)(Math.cos(p)*Math.sin(a));}System.arraycopy(positions,0,normals,0,k);indices=new short[cols*(rows-1)*6];k=0;for(int i=0;i<rows;i++)for(int j=0;j<cols;j++){short a=(short)(i*(cols+1)+j),b=(short)(a+cols+1),c=(short)(b+1),d=(short)(a+1);if(i<rows-1){indices[k++]=a;indices[k++]=b;indices[k++]=c;}if(i>0){indices[k++]=a;indices[k++]=c;indices[k++]=d;}}}}
+ static JSONArray arr(float[] v)throws JSONException{JSONArray a=new JSONArray();for(float x:v)a.put((double)x);return a;}
+ static JSONArray ints(int... v){JSONArray a=new JSONArray();for(int x:v)a.put(x);return a;}
+ static JSONObject obj(Object... v)throws JSONException{JSONObject a=new JSONObject();for(int i=0;i<v.length;i+=2)a.put((String)v[i],v[i+1]);return a;}
+ static final class Bin {final ByteArrayOutputStream data=new ByteArrayOutputStream();final JSONArray views=new JSONArray(),accessors=new JSONArray();void pad(){while(data.size()%4!=0)data.write(0);}int add(byte[] b,int type,int count,String shape,int target,JSONArray min,JSONArray max)throws JSONException{pad();int off=data.size();data.write(b,0,b.length);JSONObject view=obj("buffer",0,"byteOffset",off,"byteLength",b.length);if(target!=0)view.put("target",target);int vi=views.length();views.put(view);JSONObject ac=obj("bufferView",vi,"componentType",type,"count",count,"type",shape);if(min!=null)ac.put("min",min);if(max!=null)ac.put("max",max);int ai=accessors.length();accessors.put(ac);return ai;}int floats(float[] a,int count,String shape,int target,JSONArray min,JSONArray max)throws JSONException{ByteBuffer b=ByteBuffer.allocate(a.length*4).order(ByteOrder.LITTLE_ENDIAN);for(float v:a)b.putFloat(v);return add(b.array(),5126,count,shape,target,min,max);}}
+ byte[] glb()throws Exception {Geometry geo=new Geometry();Bin bin=new Bin();int pos=bin.floats(geo.positions,geo.positions.length/3,"VEC3",34962,arr(new float[]{-1,-1,-1}),arr(new float[]{1,1,1})),normal=bin.floats(geo.normals,geo.normals.length/3,"VEC3",34962,null,null);ByteBuffer ix=ByteBuffer.allocate(geo.indices.length*2).order(ByteOrder.LITTLE_ENDIAN);for(short i:geo.indices)ix.putShort(i);int ind=bin.add(ix.array(),5123,geo.indices.length,"SCALAR",34963,null,null);
+ JSONArray materials=new JSONArray(),meshes=new JSONArray(),nodes=new JSONArray(),roots=new JSONArray(),animations=new JSONArray();String[] names={"Pigmentation","Eye","Mouth"};
+ for(int i=0;i<3;i++){int c=material(i);materials.put(obj("name",names[i],"pbrMetallicRoughness",obj("baseColorFactor",arr(new float[]{Color.red(c)/255f,Color.green(c)/255f,Color.blue(c)/255f,1}),"metallicFactor",0,"roughnessFactor",.65)));meshes.put(obj("name",names[i],"primitives",new JSONArray().put(obj("attributes",obj("POSITION",pos,"NORMAL",normal),"indices",ind,"material",i))));}
+ ArrayList<Part> rest=parts(phase,0);for(Part p:rest){roots.put(nodes.length());nodes.put(obj("name",p.name,"mesh",p.mat,"translation",arr(p.pos),"scale",arr(p.scale)));}
+ int[] modes=limbs>0?new int[]{0,1,2}:new int[]{0,1};String[] clips={"Current locomotion","Swim","Terrestrial gait"};
+ for(int mode:modes){int frames=65;float[] times=new float[frames];double duration=duration(mode);ArrayList<ArrayList<Part>> samples=new ArrayList<>();for(int k=0;k<frames;k++){times[k]=(float)(duration*k/(frames-1));samples.add(parts(phaseAt(duration*k/(frames-1),mode),mode));}int time=bin.floats(times,frames,"SCALAR",0,arr(new float[]{0}),arr(new float[]{times[frames-1]}));JSONArray samplers=new JSONArray(),channels=new JSONArray();for(int j=3;j<rest.size();j++){float[] values=new float[frames*3];for(int k=0;k<frames;k++)System.arraycopy(samples.get(k).get(j).pos,0,values,k*3,3);int value=bin.floats(values,frames,"VEC3",0,null,null);int si=samplers.length();samplers.put(obj("input",time,"output",value,"interpolation","LINEAR"));channels.put(obj("sampler",si,"target",obj("node",j,"path","translation")));}animations.put(obj("name",clips[mode],"samplers",samplers,"channels",channels));}
+ bin.pad();JSONObject extra=obj("organismId",id,"generation",generation,"speciesId",species,"neurons",neurons,"appendages",limbs,"diameterUm",diameterUm,"source","GENESIS procedural snapshot","units","simulation display units, not biological meters","animation","procedural locomotion; no skin or recorded trajectory");
+ JSONObject root=obj("asset",obj("version","2.0","generator","Frag GENESIS 0.6.0"),"scene",0,"scenes",new JSONArray().put(obj("name","Organism "+id,"nodes",roots)),"nodes",nodes,"meshes",meshes,"materials",materials,"animations",animations,"accessors",bin.accessors,"bufferViews",bin.views,"buffers",new JSONArray().put(obj("byteLength",bin.data.size())),"extras",extra);
+ byte[] json=root.toString().getBytes(StandardCharsets.UTF_8),binary=bin.data.toByteArray();int jp=(json.length+3)&~3;ByteBuffer out=ByteBuffer.allocate(12+8+jp+8+binary.length).order(ByteOrder.LITTLE_ENDIAN);out.putInt(0x46546c67).putInt(2).putInt(out.capacity()).putInt(jp).putInt(0x4e4f534a).put(json);while(out.position()<20+jp)out.put((byte)32);out.putInt(binary.length).putInt(0x004e4942).put(binary);return out.array();
+ }
+}
