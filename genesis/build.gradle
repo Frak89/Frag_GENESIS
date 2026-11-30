@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' version '8.10.1' }
+android {
+  namespace 'genesis'
+  compileSdk 35
+  defaultConfig {
+    applicationId 'com.ampyai.genesis'
+    minSdk 26
+    targetSdk 35
+    versionCode 26
+    versionName '0.5.9'
+  }
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+}
