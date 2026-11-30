@@ -47,8 +47,8 @@ jobs:
               applicationId 'com.ampyai.genesis'
               minSdk 26
               targetSdk 35
-              versionCode 38
-              versionName '0.7.1'
+              versionCode 39
+              versionName '0.7.2'
             }
             compileOptions {
               sourceCompatibility JavaVersion.VERSION_17
@@ -73,7 +73,7 @@ jobs:
       - name: Core smoke test
         run: |
           mkdir -p /tmp/genesis-test
-          javac -d /tmp/genesis-test genesis/src/main/java/genesis/Lake.java genesis/src/main/java/genesis/NativeCore.java genesis/src/main/java/genesis/Research.java genesis/src/test/java/genesis/LakeSmoke.java
+          javac -d /tmp/genesis-test genesis/src/main/java/genesis/Lake.java genesis/src/main/java/genesis/NativeCore.java genesis/src/main/java/genesis/Research.java genesis/src/main/java/genesis/AmpyPhyx.java genesis/src/test/java/genesis/LakeSmoke.java
           java -cp /tmp/genesis-test genesis.LakeSmoke
       - name: GLB structure smoke test
         run: |
