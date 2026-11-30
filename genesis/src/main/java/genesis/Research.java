@@ -13,13 +13,13 @@ final class Research {
  }
  static final class Observation implements Serializable{
   private static final long serialVersionUID=1L;
-  final long[] hits=new long[LABELS.length],pairs=new long[LABELS.length*LABELS.length];long samples;
+  final long[] hits=new long[LABELS.length],pairs=new long[LABELS.length*LABELS.length];long samples,satedSamples,satedNovel;
   final ArrayDeque<Event> events=new ArrayDeque<>();double lastDay=-1;int previousMask,previousNeurons=-1;boolean previousLand;
   void sample(Lake l,Lake.Organism c,double reward,double dt){
    int mask=(c.sensors[0]>.25?1:0)|(c.sensors[3]>.15?2:0)|(c.hunger>.6?4:0)|(c.touch>.15?8:0)|(c.heardIntensity>.05&&c.heardFrom==0?16:0)|(c.heardIntensity>.05&&c.heardFrom>0?32:0)|(c.foodAbove>.1?64:0)|(c.foodBelow>.1?128:0)|(c.onLand?256:0)|(reward>0?512:0)|(c.lastIntake>0?1024:0)|(c.impactDamage+c.entityDamage>.0001?2048:0)|(c.challengeNovelty>.5?4096:0);
    // Observe on a regular reference-time grid rather than every simulation tick.
    if(lastDay>=0&&(l.days-lastDay)*l.physicalDayScale()<.99)return;
-   lastDay=l.days;samples++;for(int i=0;i<LABELS.length;i++)if((mask&(1<<i))!=0){hits[i]++;for(int j=i+1;j<LABELS.length;j++)if((mask&(1<<j))!=0)pairs[i*LABELS.length+j]++;}
+   lastDay=l.days;samples++;if(c.hunger<.25){satedSamples++;if(c.challengeNovelty>.5)satedNovel++;}for(int i=0;i<LABELS.length;i++)if((mask&(1<<i))!=0){hits[i]++;for(int j=i+1;j<LABELS.length;j++)if((mask&(1<<j))!=0)pairs[i*LABELS.length+j]++;}
    int rising=mask&~previousMask;for(int i:new int[]{5,8,10,11,12})if((rising&(1<<i))!=0)add(new Event(l,c,LABELS[i],reward/dt));
    if(previousNeurons>=0&&c.n!=previousNeurons)add(new Event(l,c,"Neuroni "+previousNeurons+" → "+c.n,reward/dt));
    if(previousLand&&!c.onLand)add(new Event(l,c,"Ritorno in acqua",reward/dt));
@@ -27,7 +27,7 @@ final class Research {
   }
   void add(Event e){events.addLast(e);while(events.size()>48)events.removeFirst();}
   double lift(int i,int j){if(i>j){int k=i;i=j;j=k;}return hits[i]==0||hits[j]==0?0:pairs[i*LABELS.length+j]*(double)samples/(hits[i]*(double)hits[j]);}
-  String report(){StringBuilder s=new StringBuilder("MAPPA ASSOCIATIVA · co-occorrenze osservate, non concetti linguistici\nCampioni "+samples);ArrayList<int[]> links=new ArrayList<>();for(int i=0;i<LABELS.length;i++)for(int j=i+1;j<LABELS.length;j++)if(pairs[i*LABELS.length+j]>=5&&lift(i,j)>1.05)links.add(new int[]{i,j});links.sort((a,b)->Double.compare(lift(b[0],b[1]),lift(a[0],a[1])));for(int[] p:links.subList(0,Math.min(12,links.size())))s.append(String.format(Locale.ITALY,"\n%s ↔ %s | %d campioni | lift %.2f",LABELS[p[0]],LABELS[p[1]],pairs[p[0]*LABELS.length+p[1]],lift(p[0],p[1])));s.append("\n\nMEMORIA EPISODICA · osservatore");for(Event e:events)s.append(String.format(Locale.ITALY,"\ng %.5f · %s · E %.2f · posizione %.1f, %.1f",e.day,e.kind,e.energy,e.x,e.y));return s.toString();}
+  String report(){StringBuilder s=new StringBuilder("MAPPA ASSOCIATIVA · co-occorrenze osservate, non concetti linguistici\nCampioni "+samples+" | novità a sazietà: "+satedNovel+"/"+satedSamples+" campioni (non prova di curiosità intrinseca)");ArrayList<int[]> links=new ArrayList<>();for(int i=0;i<LABELS.length;i++)for(int j=i+1;j<LABELS.length;j++)if(pairs[i*LABELS.length+j]>=5&&lift(i,j)>1.05)links.add(new int[]{i,j});links.sort((a,b)->Double.compare(lift(b[0],b[1]),lift(a[0],a[1])));for(int[] p:links.subList(0,Math.min(12,links.size())))s.append(String.format(Locale.ITALY,"\n%s ↔ %s | %d campioni | lift %.2f",LABELS[p[0]],LABELS[p[1]],pairs[p[0]*LABELS.length+p[1]],lift(p[0],p[1])));s.append("\n\nMEMORIA EPISODICA · osservatore");for(Event e:events)s.append(String.format(Locale.ITALY,"\ng %.5f · %s · E %.2f · posizione %.1f, %.1f",e.day,e.kind,e.energy,e.x,e.y));return s.toString();}
  }
  static final class Peer implements Serializable{
   private static final long serialVersionUID=1L;
@@ -62,8 +62,8 @@ final class Research {
   return new Benchmark(id,day,names[Math.max(0,Math.min(2,scenario))],trained,control,n);
  }
  static final class Stage implements Serializable{
-  private static final long serialVersionUID=1L;final long id,parent,species;final int generation,neurons,limbs;final double day,hue,diameter,aspect,tail;final String kind;
-  Stage(Lake l,Lake.Organism c,String kind){id=c.id;parent=c.parent;species=c.speciesId;generation=c.generation;neurons=c.n;limbs=c.limbs();day=l.days;hue=c.hue;diameter=c.diameterUm;aspect=c.bodyAspect;tail=c.tail;this.kind=kind;}
+  private static final long serialVersionUID=1L;final long id,parent,species;final int generation,neurons,limbs;final double day,hue,diameter,aspect,tail;final String kind;final boolean hasModel,land;final double radius,eye,lens,tailAmp,frequency,limbLength,limbFlex,mouth,mouthOpen,phase;
+  Stage(Lake l,Lake.Organism c,String kind){id=c.id;parent=c.parent;species=c.speciesId;generation=c.generation;neurons=c.n;limbs=c.limbs();day=l.days;hue=c.hue;diameter=c.diameterUm;aspect=c.bodyAspect;tail=c.tail;this.kind=kind;hasModel=true;land=c.onLand;radius=c.radius*Math.cbrt(c.mass);eye=c.eyeFraction;lens=c.lensShape;tailAmp=c.tailAmplitude;frequency=Math.max(.1,c.tailFrequency+Math.abs(c.lastThrust)*8);limbLength=c.limbLength;limbFlex=c.limbFlex;mouth=c.mouthSize;mouthOpen=c.mouthOpen;phase=c.phase;}
   String describe(){return String.format(Locale.ITALY,"g %.4f · #%d / G%d / S%d · %s · %d N · %d appendici · %.2f µm",day,id,generation,species,kind,neurons,limbs,diameter);}
  }
 }

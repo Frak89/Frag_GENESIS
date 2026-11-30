@@ -75,6 +75,11 @@ jobs:
           mkdir -p /tmp/genesis-test
           javac -d /tmp/genesis-test genesis/src/main/java/genesis/Lake.java genesis/src/main/java/genesis/NativeCore.java genesis/src/main/java/genesis/Research.java genesis/src/test/java/genesis/LakeSmoke.java
           java -cp /tmp/genesis-test genesis.LakeSmoke
+      - name: GLB structure smoke test
+        run: |
+          curl --fail --silent --show-error --retry 2 -o /tmp/genesis-json.jar https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar
+          javac -cp /tmp/genesis-test:/tmp/genesis-json.jar -d /tmp/genesis-test genesis/src/main/java/genesis/EvolvedModel.java genesis/src/main/java/genesis/RigMesh.java genesis/src/test/java/genesis/ModelSmoke.java
+          java -cp /tmp/genesis-test:/tmp/genesis-json.jar genesis.ModelSmoke
       - name: Rust native core
         shell: bash
         run: |
