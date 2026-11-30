@@ -41,7 +41,7 @@ public final class Lake implements Serializable {
  public void expand(){if(food.length==144){float[] f=new float[576],v=new float[576];for(int i=0;i<144;i++){int j=i/12*24+i%12;f[j]=food[i];v[j]=visits[i];}food=f;visits=v;current=current<0?-1:current/12*24+current%12;}}public int known(){int n=0;for(float v:visits)if(v>0)n++;return n;}
  }
  // Deterministic height field: coastal strip, hills and two inland ponds.
- public static double terrainHeight(double x,double y){x=wrap(x);y=wrap(y);if(x<80)return 0;double h=7+.12*(x-80)+.55*Math.sin((x-80)*.38)*Math.sin(y*.19);double pond1=Math.hypot(x-89,delta(y-48)),pond2=Math.hypot(x-92,delta(y-76));return Math.min(h,Math.min(5.8+.36*pond1,5.9+.38*pond2));}
+ public static double terrainHeight(double x,double y){x=wrap(x);y=wrap(y);if(x<80)return 0;double h=Math.max(7.01,7+.12*(x-80)+.55*Math.sin((x-80)*.38)*Math.sin(y*.19));double pond1=Math.hypot(x-89,delta(y-48)),pond2=Math.hypot(x-92,delta(y-76));return Math.min(h,Math.min(5.8+.36*pond1,5.9+.38*pond2));}
  public boolean landAt(double x,double y){return landEnabled&&terrainHeight(x,y)>=7;}
  public double groundHeight(Organism c){return terrainHeight(c.x,c.y);}
  public double localHumidity(Organism c){return clamp(humidity*.5+soil[index(c.x,c.y)]*.5,0,1);}
