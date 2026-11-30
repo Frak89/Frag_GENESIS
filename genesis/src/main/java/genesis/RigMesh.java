@@ -11,7 +11,7 @@ final class RigMesh {
  static float[] sub(float[] a,float[] b){return v(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}
  static float[] cross(float[] a,float[] b){return v(a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]);}
  static float[] norm(float[] a){double d=Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]);return d<1e-8?v(1,0,0):v(a[0]/d,a[1]/d,a[2]/d);}
- static final class Builder{
+ static final class Builder{final int SIDES;Builder(int quality){SIDES=new int[]{8,16,40}[quality];}
   final ArrayList<Float> p=new ArrayList<>(),n=new ArrayList<>(),w=new ArrayList<>();final ArrayList<Short> j=new ArrayList<>(),ix=new ArrayList<>();
   int vertex(float[] a,float[] normal,Ring ring){int k=p.size()/3;for(float x:a)p.add(x);for(float x:normal)n.add(x);j.add((short)ring.a);j.add((short)ring.b);j.add((short)0);j.add((short)0);w.add(1-ring.blend);w.add(ring.blend);w.add(0f);w.add(0f);return k;}
   void tri(int a,int b,int c){ix.add((short)a);ix.add((short)b);ix.add((short)c);}
@@ -21,7 +21,7 @@ final class RigMesh {
   float[] floats(ArrayList<Float> a){float[] out=new float[a.size()];for(int i=0;i<out.length;i++)out[i]=a.get(i);return out;}
   short[] shorts(ArrayList<Short> a){short[] out=new short[a.size()];for(int i=0;i<out.length;i++)out[i]=a.get(i);return out;}
  }
- RigMesh(EvolvedModel model,ArrayList<EvolvedModel.Part> parts){Builder b=new Builder();ArrayList<Ring> body=new ArrayList<>();double r=model.radius;for(int i=0;i<=12;i++){double theta=.035+(Math.PI-.67)*i/12;double x=r*model.aspect*Math.cos(theta),rad=Math.max(.003,r*Math.sin(theta));body.add(new Ring(v(x,0,0),rad*.8,rad,0,i==12?1:0,i==12?.18f:0));}
+ RigMesh(EvolvedModel model,ArrayList<EvolvedModel.Part> parts){this(model,parts,1);}RigMesh(EvolvedModel model,ArrayList<EvolvedModel.Part> parts,int quality){Builder b=new Builder(quality);ArrayList<Ring> body=new ArrayList<>();double r=model.radius;int rows=new int[]{6,12,32}[quality];for(int i=0;i<=rows;i++){double theta=.035+(Math.PI-.67)*i/rows;double x=r*model.aspect*Math.cos(theta),rad=Math.max(.003,r*Math.sin(theta));body.add(new Ring(v(x,0,0),rad*.8,rad,0,i==rows?1:0,i==rows?.18f:0));}
  for(int i=3;i<13;i++){EvolvedModel.Part p=parts.get(i);double s=p.scale[1];body.add(new Ring(p.pos,s,s*.8,i-2,Math.max(0,i-3),.25f));}b.tube(body);
  for(int first=13;first<parts.size();first+=4){ArrayList<Ring> limb=new ArrayList<>();EvolvedModel.Part p=parts.get(first);int pair=(first-13)/8,side=((first-13)/4)%2==0?-1:1;limb.add(new Ring(v(r*(.45-pair*.35),0,side*r*.55),r*.16,r*.16,0,first-2,.15f));for(int j=first;j<Math.min(first+4,parts.size());j++){double s=r*(.14-.02*(j-first));limb.add(new Ring(parts.get(j).pos,s,s,j-2,j==first?0:j-3,.25f));}b.tube(limb);}
  positions=b.floats(b.p);normals=b.floats(b.n);weights=b.floats(b.w);joints=b.shorts(b.j);indices=b.shorts(b.ix);
