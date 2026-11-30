@@ -78,7 +78,7 @@ jobs:
       - name: GLB structure smoke test
         run: |
           curl --fail --silent --show-error --retry 2 -o /tmp/genesis-json.jar https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar
-          javac -cp /tmp/genesis-test:/tmp/genesis-json.jar -d /tmp/genesis-test genesis/src/main/java/genesis/EvolvedModel.java genesis/src/main/java/genesis/RigMesh.java genesis/src/test/java/genesis/ModelSmoke.java
+          javac -cp /tmp/genesis-test:/tmp/genesis-json.jar -d /tmp/genesis-test genesis/src/main/java/genesis/EvolvedModel.java genesis/src/main/java/genesis/RigMesh.java genesis/src/main/java/genesis/TadpoleSkin.java genesis/src/test/java/genesis/ModelSmoke.java
           java -cp /tmp/genesis-test:/tmp/genesis-json.jar genesis.ModelSmoke
       - name: Rust native core
         shell: bash
